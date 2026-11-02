@@ -35,6 +35,11 @@ export class AnnouncementsController {
     return this.announcementsService.create(createAnnouncementDto, user);
   }
 
+  @ApiOperation({
+    summary: 'Find all announcement',
+    description: 'Find all announcement where user is a target audience',
+  })
+  @ApiResponse({ type: [AnnouncementResponseDto], status: 200 })
   @Get()
   findAll(@GetUser() user: User) {
     return this.announcementsService.findAll(user);
