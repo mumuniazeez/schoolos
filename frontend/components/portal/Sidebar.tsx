@@ -1,114 +1,158 @@
-"use ckient";
+"use client";
 import { Button } from "../ui/button";
 import {
-  Award, BookOpen,
-  Building2,
-  ClipboardCheck, GraduationCap,
+  Award,
+  Bell,
+  BookOpen,
+  Calendar,
+  Church,
+  ClipboardCheck,
+  CreditCard,
+  GraduationCap,
   LayoutDashboard,
+  LucideIcon,
+  Receipt,
+  Settings,
+  User2,
   UserCheck,
   UserCircle,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 
-export default function Sidebar(){
-    return (
-        <div className="bg-[#fdfcf9] h-full w-[310px] hidden md:block border-r"> 
-         <div className="flex gap-3 items-center  mr-5 p-4">
-      <div className="text-center p-2 px-4  bg-black rounded-md text-white">S</div>
-      <div className="">
-        <h1>SchoolOs</h1>
-        <p className="text-xs">Campus Operationals Portal</p>
-      </div>
+interface SidebarNavigationLink {
+  icon: LucideIcon;
+  link: string;
+  text: string;
+}
+
+interface SidebarNavigation {
+  name: string;
+  links: SidebarNavigationLink[];
+}
+
+const adminNavigations: SidebarNavigation[] = [
+  {
+    name: "Overview",
+    links: [{ icon: LayoutDashboard, link: "", text: "Dashboard" }],
+  },
+  {
+    name: "Academic Structure",
+    links: [
+      {
+        icon: Calendar,
+        link: "/adminDashboard/session",
+        text: "Sessions & Terms",
+      },
+      {
+        icon: GraduationCap,
+        link: "/adminDashboard/classes",
+        text: "Classes & Arms",
+      },
+      { icon: BookOpen, link: "/adminDashboard/subject", text: "Subjects" },
+      {
+        icon: UserCheck,
+        link: "/adminDashboard/teacher",
+        text: "Teacher Assignments",
+      },
+    ],
+  },
+  {
+    name: "People",
+    links: [
+      { icon: User2, link: "/adminDashboard/people", text: "Students" },
+      { icon: User2, link: "/adminDashboard/guardians", text: "Guardians" },
+      { icon: Church, link: "/adminDashboard/staff", text: "Staff Directory" },
+    ],
+  },
+  {
+    name: "Academics Attendance",
+    links: [
+      {
+        icon: ClipboardCheck,
+        link: "/adminDashboard/attendance",
+        text: "Attendance Summary",
+      },
+      {
+        icon: Award,
+        link: "/adminDashboard/scores",
+        text: "Scores & Grading",
+      },
+    ],
+  },
+  {
+    name: "Finance & Bursary",
+    links: [
+      {
+        icon: Receipt,
+        link: "/finance/fees",
+        text: "Fee Structure & Invoices",
+      },
+      {
+        icon: CreditCard,
+        link: "/finance/payments",
+        text: "Payments & Receipts",
+      },
+    ],
+  },
+  {
+    name: "Administration",
+    links: [
+      {
+        icon: Bell,
+        link: "/administration/announcements",
+        text: "Announcements",
+      },
+      {
+        icon: Settings,
+        link: "/administration/settings",
+        text: "School Settings",
+      },
+    ],
+  },
+];
+
+export default function Sidebar() {
+  return (
+    <div className="bg-[#fdfcf9] flex h-full min-h-0 w-77.5 flex-col border-r hidden md:flex">
+      <div className="flex shrink-0 gap-3 items-center mr-5 p-4">
+        <Image src={"/logo.png"} alt={"SchoolOS LOGO"} width={40} height={40} />
+        <div className="">
+          <h1 className="font-bold">SchoolOs</h1>
+          <p className="text-xs">Campus Operational Portal</p>
         </div>
-       
-            <div className="m-5">
-                <p className="text-xs tracking-wider mb-2 font-semibold text-slate-400/80">OVERVIEW</p>
-                <div className="gap-2">
-                    <Link href={"/adminDashboard"}>
-                    <Button variant={"selected"} className="flex justify-start gap-2 items-center px-5 bg-black w-full">
-                            <LayoutDashboard />
-                            Dashboard
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+        <div className="space-y-2">
+          {adminNavigations.map((navigation) => (
+            <div key={navigation.name} className="space-y-2">
+              <p className="text-xs uppercase font-semibold text-black/70">
+                {navigation.name}
+              </p>
+              <div className="flex flex-col gap-y-1">
+                {navigation.links.map((link, idx) => (
+                  <Link key={idx} href={link.link}>
+                    <Button
+                      className={"w-full justify-start"}
+                      variant={"ghost"}
+                    >
+                      <link.icon />
+                      {link.text}
                     </Button>
-                    </Link>
-                    <p className="text-xs tracking-wider mt-5 text-slate-400/80 font-semibold">ACADEMIC STRUCTURE</p>
-                    <div className="gap-5">
-                        <Link href="/adminDashboard/session">
-                    <Button variant={"ghost"} className="flex justify-around text-slate-600/90 items-center px-5 cursor-pointer">
-                            <Building2 />
-                            session and Terms
-                    </Button> 
-                    </Link>
-
-                    <Link href="/adminDashboard/classes">
-                    <Button variant={"ghost"} className="flex justify-around text-slate-600/90 items-center px-5 cursor-pointer">
-                            <GraduationCap />
-                           Classes & Arms
-                    </Button> 
-                    </Link>
-                       <Link href="/adminDashboard/subject">
-                    <Button variant={"ghost"} className="flex justify-around text-slate-600/90 items-center px-5 cursor-pointer">
-                            <BookOpen />
-                           Subjects
-                    </Button> 
-                    </Link>
-                      <Link href="/adminDashboard/teacher">
-                    <Button variant={"ghost"} className="flex justify-around text-slate-600/90 items-center px-5 cursor-pointer">
-                            <UserCheck />
-                           Teacher Assignments
-                    </Button> 
-                    </Link>
-                    </div>
-                     <p className="text-xs tracking-wider mt-5  text-slate-400/80 font-semibold">PEOPLE</p>
-                    <div className="gap-5">
-                        <Link href="/adminDashboard/people">
-                    <Button variant={"ghost"} className="flex justify-around items-center px-5 text-slate-600/90 cursor-pointer">
-                        <User2 />
-                        Students
-                    </Button> 
-                    </Link>
-
-                    <Link href="/adminDashboard/guardians">
-                    <Button variant={"ghost"} className="flex justify-around items-center px-5 text-slate-600/90 cursor-pointer">
-                        <User2 />
-                        Guardians
-                    </Button> 
-                    </Link>
-
-                        <Link href="/adminDashboard/staff">
-                    <Button variant={"ghost"} className="flex justify-around items-center px-5 text-slate-600/90 cursor-pointer">
-                        <Church />
-                        Staff Dictionary
-                    </Button> 
-                    </Link>
-
-                    </div>
-
-                     <p className="text-xs tracking-wider mt-5 text-slate-400/80 font-bold">ACADEMICS ATTENDANCE</p>
-
-                    <div className="gap-5 mt-2">
-                        <Link href="/adminDashboard/attendance">
-                    <Button variant={"ghost"} className="flex justify-around items-center px-5 cursor-pointer text-slate-600/90">
-                        <ClipboardCheck />
-                        Attendance Summary
-                    </Button> 
-                    </Link>
-
-                    <Link href="/adminDashboard/scores">
-                    <Button variant={"ghost"} className="flex justify-around items-center px-5 cursor-pointer text-slate-600/90">
-                        <Award />
-                        Scores & Grading
-                    </Button> 
-                    </Link>
-                    </div>
-                </div>
-                <div className="flex absolute bottom-0 p-2 gap-3 items-center jusrify-start self-start">
-                    <UserCircle size={35}/>
-                    <div className="text-xs">
-                        <p className="font-bold ">Dr. Authur Dance</p>
-                        <span className="text-[10px] text-zinc-500">Super Admin</span>
-                    </div>
-                </div>
+                  </Link>
+                ))}
+              </div>
             </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-3 p-4">
+        <UserCircle size={35} />
+        <div className="text-xs">
+          <p className="font-bold ">Dr. Authur Dance</p>
+          <span className="text-[10px] text-zinc-500">Super Admin</span>
         </div>
       </div>
     </div>
