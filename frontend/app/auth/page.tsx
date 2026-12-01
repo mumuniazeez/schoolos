@@ -1,7 +1,7 @@
+"use client";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -10,8 +10,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Info, LogIn, PlusCircle } from "lucide-react";
+import { CheckCircle, Info, LogIn, PlusCircle } from "lucide-react";
 import Image from "next/image";
+import * as api from "@/lib/api";
+import { SignupDto } from "@/lib/api";
+import { useState } from "react";
+import { register } from "next/dist/next-devtools/userspace/pages/pages-dev-overlay-setup";
 
 const schools = [
   { label: "Select a school", value: null },
@@ -22,10 +26,21 @@ const schools = [
   { label: "Test School 5", value: "pineapple" },
 ];
 
-function page() {
+function AuthPage() {
+  const [registerFormData, setRegisterFormData] = useState<SignupDto>({
+    address: "",
+    adminFirstName: "",
+    adminLastName: "",
+    email: "",
+    ministryAccreditationNumber: "",
+    motto: "",
+    name: "",
+    password: "",
+    phoneNumber: "",
+  });
   return (
     <div className="flex w-full justify-center bg-[#fcfdfe] py-20">
-      <div className="w-[50%] space-y-5">
+      <div className="w-[40%] space-y-5">
         <div className="flex flex-col item-center justify-center text-center">
           <Image
             src={"/logo.png"}
@@ -38,7 +53,7 @@ function page() {
           <p>Institution Onboarding & School Management</p>
         </div>
         <div className="border bg-white p-3 rounded-2xl">
-          <Tabs defaultValue={"login"}>
+          <Tabs defaultValue={"register"}>
             <TabsList className={"w-full"}>
               <TabsTrigger value={"login"}>
                 <LogIn /> Portal Signin
@@ -101,6 +116,95 @@ function page() {
                 </FieldGroup>
               </form>
             </TabsContent>
+            <TabsContent value={"register"}>
+              <FieldGroup>
+                <FieldGroup>
+                  <p className="font-semibold border-b">1. School Details</p>
+
+                  <Field>
+                    <FieldLabel>Official School Name *</FieldLabel>
+                    <Input
+                      type="text"
+                      placeholder="Enter School Name"
+                      required
+                      value={registerFormData.name}
+                      onChange={(e) =>
+                        setRegisterFormData((prev) => ({
+                          ...prev,
+                          name: e.target.value,
+                        }))
+                      }
+                    />
+                  </Field>
+                  <div className="grid grid-cols-2 gap-4">
+                    <Field>
+                      <FieldLabel>School Code (Acronym) *</FieldLabel>
+                      <Input type="text" placeholder="Enter School Name" />
+                    </Field>
+                    <Field>
+                      <FieldLabel>Motto / Tagline</FieldLabel>
+                      <Input
+                        type="text"
+                        placeholder="Enter School Name"
+                        required
+                        value={registerFormData.motto}
+                        onChange={(e) =>
+                          setRegisterFormData((prev) => ({
+                            ...prev,
+                            motto: e.target.value,
+                          }))
+                        }
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel>City / Municipality *</FieldLabel>
+                      <Input type="text" placeholder="Enter School Name" />
+                    </Field>
+                    <Field>
+                      <FieldLabel>State / Province *</FieldLabel>
+                      <Input type="text" placeholder="Enter School Name" />
+                    </Field>
+                  </div>
+                  <Field>
+                    <FieldLabel>Campus Address (Optional)</FieldLabel>
+                    <Input type="text" placeholder="Enter School Name" />
+                  </Field>
+                </FieldGroup>
+                <FieldGroup>
+                  <p className="font-semibold border-b">
+                    2. School Administrator Account (You)
+                  </p>
+
+                  <Field>
+                    <FieldLabel>Administrator Full Name *</FieldLabel>
+                    <Input type="text" placeholder="Enter School Name" />
+                  </Field>
+                  <div className="grid grid-cols-2 gap-4">
+                    <Field>
+                      <FieldLabel>Official Email Address *</FieldLabel>
+                      <Input type="email" placeholder="Enter School Name" />
+                    </Field>
+                    <Field>
+                      <FieldLabel>Phone Number</FieldLabel>
+                      <Input type="tel" placeholder="Enter School Name" />
+                    </Field>
+                    <Field>
+                      <FieldLabel>Admin Password *</FieldLabel>
+                      <Input type="password" placeholder="Enter School Name" />
+                    </Field>
+                    <Field>
+                      <FieldLabel>Confirm Password *</FieldLabel>
+                      <Input type="password" placeholder="Enter School Name" />
+                    </Field>
+                  </div>
+                </FieldGroup>
+                <Field>
+                  <Button>
+                    <CheckCircle /> Register School & Enter Admin Dashboard
+                  </Button>
+                </Field>
+              </FieldGroup>
+            </TabsContent>
           </Tabs>
         </div>
       </div>
@@ -108,4 +212,4 @@ function page() {
   );
 }
 
-export default page;
+export default AuthPage;
