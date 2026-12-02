@@ -43,18 +43,18 @@ const adminNavigations: SidebarNavigation[] = [
     links: [
       {
         icon: Calendar,
-        link: "/adminDashboard/session",
+        link: "/dashboard/admin/session",
         text: "Sessions & Terms",
       },
       {
         icon: GraduationCap,
-        link: "/adminDashboard/classes",
+        link: "/dashboard/admin/classes",
         text: "Classes & Arms",
       },
-      { icon: BookOpen, link: "/adminDashboard/subject", text: "Subjects" },
+      { icon: BookOpen, link: "/dashboard/admin/subject", text: "Subjects" },
       {
         icon: UserCheck,
-        link: "/adminDashboard/teacher",
+        link: "/dashboard/admin/teacher",
         text: "Teacher Assignments",
       },
     ],
@@ -62,9 +62,9 @@ const adminNavigations: SidebarNavigation[] = [
   {
     name: "People",
     links: [
-      { icon: User2, link: "/adminDashboard/people", text: "Students" },
-      { icon: User2, link: "/adminDashboard/guardians", text: "Guardians" },
-      { icon: Church, link: "/adminDashboard/staff", text: "Staff Directory" },
+      { icon: User2, link: "/dashboard/admin/people", text: "Students" },
+      { icon: User2, link: "/dashboard/admin/guardians", text: "Guardians" },
+      { icon: Church, link: "/dashboard/admin/staff", text: "Staff Directory" },
     ],
   },
   {
@@ -72,12 +72,12 @@ const adminNavigations: SidebarNavigation[] = [
     links: [
       {
         icon: ClipboardCheck,
-        link: "/adminDashboard/attendance",
+        link: "/dashboard/admin/attendance",
         text: "Attendance Summary",
       },
       {
         icon: Award,
-        link: "/adminDashboard/scores",
+        link: "/dashboard/admin/scores",
         text: "Scores & Grading",
       },
     ],
@@ -116,6 +116,8 @@ const adminNavigations: SidebarNavigation[] = [
 
 export default function Sidebar() {
   const { user } = useAuthContext();
+  // const navigations = user?.role === "student" ? adminNavigations
+  const navigations = adminNavigations;
   return (
     <div className="bg-[#fdfcf9] h-full min-h-0 w-77.5 flex-col border-r hidden md:flex">
       <div className="flex shrink-0 gap-3 items-center mr-5 p-4">
@@ -128,7 +130,7 @@ export default function Sidebar() {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">
         <div className="space-y-2">
-          {adminNavigations.map((navigation) => (
+          {navigations.map((navigation) => (
             <div key={navigation.name} className="space-y-2">
               <p className="text-xs uppercase font-semibold text-black/70">
                 {navigation.name}
