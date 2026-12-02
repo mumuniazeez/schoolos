@@ -15,9 +15,11 @@ import {
   LucideIcon,
   Receipt,
   Settings,
+  User,
   User2,
   UserCheck,
   UserCircle,
+  Users,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -114,10 +116,162 @@ const adminNavigations: SidebarNavigation[] = [
   },
 ];
 
+const teacherSidebarNavigation: SidebarNavigation[] = [
+  {
+    name: "Overview",
+    links: [
+      {
+        icon: LayoutDashboard,
+        link: "/dashboard",
+        text: "Dashboard",
+      },
+    ],
+  },
+  {
+    name: "Classroom Duties",
+    links: [
+      {
+        icon: ClipboardCheck,
+        link: "/classroom/attendance",
+        text: "Mark Attendance",
+      },
+      {
+        icon: Award,
+        link: "/classroom/scores",
+        text: "Enter Subject Scores",
+      },
+      {
+        icon: Users,
+        link: "/classroom/students",
+        text: "My Students",
+      },
+    ],
+  },
+  {
+    name: "School",
+    links: [
+      {
+        icon: Bell,
+        link: "/school/announcements",
+        text: "Announcements",
+      },
+      {
+        icon: User,
+        link: "/school/profile",
+        text: "My Profile",
+      },
+    ],
+  },
+];
+
+const studentSidebarNavigation: SidebarNavigation[] = [
+  {
+    name: "Overview",
+    links: [
+      {
+        icon: LayoutDashboard,
+        link: "/dashboard",
+        text: "Dashboard",
+      },
+    ],
+  },
+  {
+    name: "Academics",
+    links: [
+      {
+        icon: Award,
+        link: "/academics/report-card",
+        text: "My Report Card",
+      },
+      {
+        icon: ClipboardCheck,
+        link: "/academics/attendance",
+        text: "Attendance History",
+      },
+    ],
+  },
+  {
+    name: "Finance & Notices",
+    links: [
+      {
+        icon: Receipt,
+        link: "/finance/fees",
+        text: "School Fees & Invoices",
+      },
+      {
+        icon: Bell,
+        link: "/notices/announcements",
+        text: "Announcements",
+      },
+      {
+        icon: User,
+        link: "/notices/profile",
+        text: "Profile",
+      },
+    ],
+  },
+];
+
+const parentSidebarNavigation: SidebarNavigation[] = [
+  {
+    name: "Overview",
+    links: [
+      {
+        icon: LayoutDashboard,
+        link: "/dashboard",
+        text: "Dashboard",
+      },
+    ],
+  },
+  {
+    name: "Ward Management",
+    links: [
+      {
+        icon: Users,
+        link: "/wards",
+        text: "My Wards",
+      },
+      {
+        icon: Award,
+        link: "/wards/report-cards",
+        text: "Report Cards",
+      },
+      {
+        icon: ClipboardCheck,
+        link: "/wards/attendance",
+        text: "Attendance",
+      },
+    ],
+  },
+  {
+    name: "Bursary & Info",
+    links: [
+      {
+        icon: Receipt,
+        link: "/bursary/invoices",
+        text: "Fee Invoices & Receipts",
+      },
+      {
+        icon: Bell,
+        link: "/info/announcements",
+        text: "School Announcements",
+      },
+    ],
+  },
+];
+
 export default function Sidebar() {
   const { user } = useAuthContext();
   // const navigations = user?.role === "student" ? adminNavigations
-  const navigations = adminNavigations;
+  const navigations =
+    user?.role === "school_admin"
+      ? adminNavigations
+      : user?.role === "parent"
+        ? parentSidebarNavigation
+        : user?.role === "teacher"
+          ? teacherSidebarNavigation
+          : studentSidebarNavigation;
+
   return (
     <div className="bg-[#fdfcf9] h-full min-h-0 w-77.5 flex-col border-r hidden md:flex">
       <div className="flex shrink-0 gap-3 items-center mr-5 p-4">
