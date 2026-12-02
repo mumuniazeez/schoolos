@@ -14,7 +14,7 @@ interface AcademicSessionStore {
 export const useAcademicSessionStore = create<AcademicSessionStore>()(
   (set) => ({
     academicSessions: [],
-    setAcademicSessions: (models) => set({ academicSessions: models }),
+    setAcademicSessions: (session) => set({ academicSessions: session }),
     updateAcademicSession: (id, session) =>
       set((state) => ({
         academicSessions: state.academicSessions.map((s) =>
@@ -23,7 +23,7 @@ export const useAcademicSessionStore = create<AcademicSessionStore>()(
       })),
     deleteAcademicSession: (id) =>
       set((state) => ({
-        academicSessions: state.academicSessions.filter((a) => a.id !== id),
+        academicSessions: state.academicSessions.filter((s) => s.id !== id),
       })),
   }),
 );

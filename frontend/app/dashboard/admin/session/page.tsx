@@ -2,12 +2,21 @@
 import { Button } from "@/components/ui/button";
 import { Calendar, Ellipsis, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useDialogContext } from "@/contexts/DialogProvider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AcademicSessionResponseDto, AcademicTermResponseDto } from "@/lib/api";
+import { Skeleton } from "@/components/ui/skeleton";
+import * as api from "@/lib/api";
+import { useAcademicSessionStore } from "@/stores/academicSessions.store";
+import { useAcademicTermStore } from "@/stores/academicTerms.store";
 
 export default function Session() {
   const [activeTab, setActiveTab] = useState("academic-sessions");
+  const { academicSessions, setAcademicSessions } = useAcademicSessionStore();
+  const { academicTerms, setAcademicTerms } = useAcademicTermStore();
+
+  const [isLoading, setIsLoading] = useState(true);
 
   const { setOpenCreateAcademicSessionModal, setOpenCreateAcademicTermModal } =
     useDialogContext();
@@ -52,6 +61,30 @@ export default function Session() {
       Actions: <Ellipsis className="w-4 h-4" />,
     },
   ];
+
+  useEffect(() => {
+    async function load() {
+      const access_token = localStorage.getItem("access_token");
+      const [academicSessionRes, academicTermRes] = await Promise.all([
+        api.academicSession.academicSessionControllerFindAllV1({
+          auth: access_token!,
+        }),
+        api.academicTerm.academicTermControllerFindAllV1({
+          auth: access_token!,
+        }),
+      ]);
+
+      if (academicSessionRes.error || academicTermRes.error) {
+        //handle error
+        console.log(academicSessionRes.error, academicTermRes.error);
+      } else {
+        setAcademicSessions(academicSessionRes.data);
+        setAcademicTerms(academicTermRes.data);
+      }
+      setIsLoading(false);
+    }
+    load()
+  }, [setAcademicSessions, setAcademicTerms]);
 
   const currentData =
     activeTab === "academic-sessions" ? sessionsData : termsData;
@@ -109,34 +142,55 @@ export default function Session() {
             </div>
 
             <div className="divide-y divide-zinc-200">
-              {currentData.map((item, index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-12 items-center px-6 py-5 hover:bg-zinc-50/80 transition-colors"
-                >
-                  <div className="col-span-4 flex items-center gap-2.5">
-                    <Calendar className="w-4 h-4 text-zinc-600" />
-                    <span className="text-xs font-medium text-zinc-800">
-                      {item.year}
-                    </span>
-                  </div>
-                  <div className="col-span-3">
-                    <span className="text-xs text-zinc-600">
-                      {item.startDate}
-                    </span>
-                  </div>
-                  <div className="col-span-3">
-                    <span className="text-xs text-zinc-600">
-                      {item.endDate}
-                    </span>
-                  </div>
-                  <div className="col-span-2 flex justify-end">
-                    <button className="w-8 h-8 rounded-md hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer">
-                      {item.Actions}
-                    </button>
-                  </div>
-                </div>
-              ))}
+              {academicSessions.length === 0 && academicTerms.length === 0
+                ? Array.from({ length: 4 }, (_, index) => (
+                    <div
+                      key={index}
+                      className="grid grid-cols-12 items-center px-6 py-5"
+                    >
+                      <div className="col-span-4 flex items-center gap-2.5">
+                        <Skeleton className="h-4 w-4" />
+                        <Skeleton className="h-4 w-40" />
+                      </div>
+                      <div className="col-span-3">
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                      <div className="col-span-3">
+                        <Skeleton className="h-4 w-24" />
+                      </div>
+                      <div className="col-span-2 flex justify-end">
+                        <Skeleton className="h-8 w-8" />
+                      </div>
+                    </div>
+                  ))
+                : currentData.map((item, index) => (
+                    <div
+                      key={index}
+                      className="grid grid-cols-12 items-center px-6 py-5 hover:bg-zinc-50/80 transition-colors"
+                    >
+                      <div className="col-span-4 flex items-center gap-2.5">
+                        <Calendar className="w-4 h-4 text-zinc-600" />
+                        <span className="text-xs font-medium text-zinc-800">
+                          {item.year}
+                        </span>
+                      </div>
+                      <div className="col-span-3">
+                        <span className="text-xs text-zinc-600">
+                          {item.startDate}
+                        </span>
+                      </div>
+                      <div className="col-span-3">
+                        <span className="text-xs text-zinc-600">
+                          {item.endDate}
+                        </span>
+                      </div>
+                      <div className="col-span-2 flex justify-end">
+                        <button className="w-8 h-8 rounded-md hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer">
+                          {item.Actions}
+                        </button>
+                      </div>
+                    </div>
+                  ))}
             </div>
           </div>
         </div>
