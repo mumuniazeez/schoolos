@@ -1,4 +1,5 @@
 "use client";
+import { useAuthContext } from "@/contexts/AuthProvider";
 import { Button } from "../ui/button";
 import {
   Award,
@@ -10,6 +11,7 @@ import {
   CreditCard,
   GraduationCap,
   LayoutDashboard,
+  LogOut,
   LucideIcon,
   Receipt,
   Settings,
@@ -113,8 +115,9 @@ const adminNavigations: SidebarNavigation[] = [
 ];
 
 export default function Sidebar() {
+  const { user } = useAuthContext();
   return (
-    <div className="bg-[#fdfcf9] flex h-full min-h-0 w-77.5 flex-col border-r hidden md:flex">
+    <div className="bg-[#fdfcf9] h-full min-h-0 w-77.5 flex-col border-r hidden md:flex">
       <div className="flex shrink-0 gap-3 items-center mr-5 p-4">
         <Image src={"/logo.png"} alt={"SchoolOS LOGO"} width={40} height={40} />
         <div className="">
@@ -148,12 +151,29 @@ export default function Sidebar() {
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-3 p-4">
-        <UserCircle size={35} />
-        <div className="text-xs">
-          <p className="font-bold ">Dr. Authur Dance</p>
-          <span className="text-[10px] text-zinc-500">Super Admin</span>
+      <div className="flex shrink-0 items-center justify-between p-4 border-t">
+        <div className="flex gap-3 items-center">
+          {" "}
+          <div className="rounded-full p-3 bg-secondary">
+            <p className="font-bold text-xs">
+              {user?.firstName[0]}
+              {user?.lastName[0]}
+            </p>
+          </div>
+          <div className="text-xs">
+            <p className="font-bold ">
+              {user?.firstName} {user?.lastName}
+            </p>
+            <span className="text-[10px] text-zinc-500 capitalize">
+              {" "}
+              {user?.role.replace("_", " ")}
+            </span>
+          </div>
         </div>
+
+        <Button variant={"destructive"}>
+          <LogOut />
+        </Button>
       </div>
     </div>
   );
