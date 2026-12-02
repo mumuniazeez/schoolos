@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CheckCircle, Info, LogIn, PlusCircle } from "lucide-react";
+import { CheckCircle, Info, Loader, LogIn, PlusCircle } from "lucide-react";
 import Image from "next/image";
 import * as api from "@/lib/api";
 import { SignupDto } from "@/lib/api";
@@ -40,10 +40,13 @@ function AuthPage() {
     password: "DemoPass123!",
     phoneNumber: "+2348012345678",
   });
+
+  const [submitting, setSubmitting] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("DemoPass123!");
 
   const handleRegister = async (e: SubmitEvent) => {
     e.preventDefault();
+    setSubmitting(true);
     if (registerFormData.password !== confirmPassword)
       return toast.error("Passwords does not match");
 
@@ -51,11 +54,16 @@ function AuthPage() {
       body: registerFormData,
     });
     if (res.error) {
+      console.log(res.error);
+      toast.error("Unable to register", {
+        description: res.error.message,
+      });
     } else {
       localStorage.setItem("access_token", res.data.access_token);
       toast.success("School Created successfully");
       router.push("/dashboard/admin");
     }
+    setSubmitting(false);
   };
   return (
     <div className="flex w-full justify-center bg-[#fcfdfe] py-20">
@@ -304,8 +312,13 @@ function AuthPage() {
                     </div>
                   </FieldGroup>
                   <Field>
-                    <Button type="submit">
-                      <CheckCircle /> Register School & Enter Admin Dashboard
+                    <Button type="submit" disabled={submitting}>
+                      {submitting ? (
+                        <Loader className="animate-spin" />
+                      ) : (
+                        <CheckCircle />
+                      )}{" "}
+                      Register School & Enter Admin Dashboard
                     </Button>
                   </Field>
                 </FieldGroup>
