@@ -14,8 +14,9 @@ import { CheckCircle, Info, LogIn, PlusCircle } from "lucide-react";
 import Image from "next/image";
 import * as api from "@/lib/api";
 import { SignupDto } from "@/lib/api";
-import { useState } from "react";
-import { register } from "next/dist/next-devtools/userspace/pages/pages-dev-overlay-setup";
+import { SubmitEvent, useState } from "react";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 const schools = [
   { label: "Select a school", value: null },
@@ -27,17 +28,35 @@ const schools = [
 ];
 
 function AuthPage() {
+  const router = useRouter();
   const [registerFormData, setRegisterFormData] = useState<SignupDto>({
-    address: "",
-    adminFirstName: "",
-    adminLastName: "",
-    email: "",
-    ministryAccreditationNumber: "",
-    motto: "",
-    name: "",
-    password: "",
-    phoneNumber: "",
+    address: "123 Example Street, Ikeja, Lagos",
+    adminFirstName: "Ada",
+    adminLastName: "Okafor",
+    email: "ada.okafor@example.com",
+    ministryAccreditationNumber: "DEMO-ACC-001",
+    motto: "Learning for a brighter future",
+    name: "Bright Future Academy",
+    password: "DemoPass123!",
+    phoneNumber: "+2348012345678",
   });
+  const [confirmPassword, setConfirmPassword] = useState("DemoPass123!");
+
+  const handleRegister = async (e: SubmitEvent) => {
+    e.preventDefault();
+    if (registerFormData.password !== confirmPassword)
+      return toast.error("Passwords does not match");
+
+    const res = await api.auth.authControllerSignupV1({
+      body: registerFormData,
+    });
+    if (res.error) {
+    } else {
+      localStorage.setItem("access_token", res.data.access_token);
+      toast.success("School Created successfully");
+      router.push("/dashboard/admin");
+    }
+  };
   return (
     <div className="flex w-full justify-center bg-[#fcfdfe] py-20">
       <div className="w-[40%] space-y-5">
@@ -84,12 +103,12 @@ function AuthPage() {
                     <FieldLabel>Email Address or Admission Number</FieldLabel>
                     <Input
                       type="text"
-                      placeholder="username@schoolname.sch.ng"
+                      placeholder="Enter your email address or admission number"
                     />
                   </Field>
                   <Field>
                     <FieldLabel>Password</FieldLabel>
-                    <Input type="password" placeholder="Enter Password" />
+                    <Input type="password" placeholder="Enter your password" />
                   </Field>
                   <Field>
                     <div className="bg-[#f9fbfd] rounded-2xl p-3 flex gap-2">
@@ -116,94 +135,181 @@ function AuthPage() {
                 </FieldGroup>
               </form>
             </TabsContent>
-            <TabsContent value={"register"}>
-              <FieldGroup>
+            <TabsContent value={"register"} onSubmit={handleRegister}>
+              <form action="">
                 <FieldGroup>
-                  <p className="font-semibold border-b">1. School Details</p>
+                  <FieldGroup>
+                    <p className="font-semibold border-b">1. School Details</p>
 
-                  <Field>
-                    <FieldLabel>Official School Name *</FieldLabel>
-                    <Input
-                      type="text"
-                      placeholder="Enter School Name"
-                      required
-                      value={registerFormData.name}
-                      onChange={(e) =>
-                        setRegisterFormData((prev) => ({
-                          ...prev,
-                          name: e.target.value,
-                        }))
-                      }
-                    />
-                  </Field>
-                  <div className="grid grid-cols-2 gap-4">
                     <Field>
-                      <FieldLabel>School Code (Acronym) *</FieldLabel>
-                      <Input type="text" placeholder="Enter School Name" />
-                    </Field>
-                    <Field>
-                      <FieldLabel>Motto / Tagline</FieldLabel>
+                      <FieldLabel>Official School Name *</FieldLabel>
                       <Input
                         type="text"
-                        placeholder="Enter School Name"
+                        placeholder="Enter the official school name"
                         required
-                        value={registerFormData.motto}
+                        value={registerFormData.name}
                         onChange={(e) =>
                           setRegisterFormData((prev) => ({
                             ...prev,
-                            motto: e.target.value,
+                            name: e.target.value,
                           }))
                         }
                       />
                     </Field>
+                    <div className="grid grid-cols-2 gap-4">
+                      <Field>
+                        <FieldLabel>School Code (Acronym) *</FieldLabel>
+                        <Input
+                          type="text"
+                          placeholder="Enter the school code or acronym"
+                          defaultValue="BFA"
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel>Motto / Tagline</FieldLabel>
+                        <Input
+                          type="text"
+                          placeholder="Enter the school motto or tagline"
+                          required
+                          value={registerFormData.motto}
+                          onChange={(e) =>
+                            setRegisterFormData((prev) => ({
+                              ...prev,
+                              motto: e.target.value,
+                            }))
+                          }
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel>City / Municipality *</FieldLabel>
+                        <Input
+                          type="text"
+                          placeholder="Enter the city or municipality"
+                          defaultValue="Ikeja"
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel>State / Province *</FieldLabel>
+                        <Input
+                          type="text"
+                          placeholder="Enter the state or province"
+                          defaultValue="Lagos"
+                        />
+                      </Field>
+                    </div>
                     <Field>
-                      <FieldLabel>City / Municipality *</FieldLabel>
-                      <Input type="text" placeholder="Enter School Name" />
+                      <FieldLabel>Campus Address (Optional)</FieldLabel>
+                      <Input
+                        type="text"
+                        placeholder="Enter the campus address"
+                        value={registerFormData.address}
+                        onChange={(e) =>
+                          setRegisterFormData((prev) => ({
+                            ...prev,
+                            address: e.target.value,
+                          }))
+                        }
+                      />
                     </Field>
-                    <Field>
-                      <FieldLabel>State / Province *</FieldLabel>
-                      <Input type="text" placeholder="Enter School Name" />
-                    </Field>
-                  </div>
-                  <Field>
-                    <FieldLabel>Campus Address (Optional)</FieldLabel>
-                    <Input type="text" placeholder="Enter School Name" />
-                  </Field>
-                </FieldGroup>
-                <FieldGroup>
-                  <p className="font-semibold border-b">
-                    2. School Administrator Account (You)
-                  </p>
+                  </FieldGroup>
+                  <FieldGroup>
+                    <p className="font-semibold border-b">
+                      2. School Administrator Account (You)
+                    </p>
 
+                    <div className="grid grid-cols-2 gap-4">
+                      <Field>
+                        <FieldLabel>Administrator First Name *</FieldLabel>
+                        <Input
+                          type="text"
+                          placeholder="Enter the administrator's first name"
+                          required
+                          value={registerFormData.adminFirstName}
+                          onChange={(e) =>
+                            setRegisterFormData((prev) => ({
+                              ...prev,
+                              adminFirstName: e.target.value,
+                            }))
+                          }
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel>Administrator Last Name *</FieldLabel>
+                        <Input
+                          type="text"
+                          placeholder="Enter the administrator's last name"
+                          required
+                          value={registerFormData.adminLastName}
+                          onChange={(e) =>
+                            setRegisterFormData((prev) => ({
+                              ...prev,
+                              adminLastName: e.target.value,
+                            }))
+                          }
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel>Official Email Address *</FieldLabel>
+                        <Input
+                          type="email"
+                          placeholder="Enter the official email address"
+                          required
+                          value={registerFormData.email}
+                          onChange={(e) =>
+                            setRegisterFormData((prev) => ({
+                              ...prev,
+                              email: e.target.value,
+                            }))
+                          }
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel>Phone Number</FieldLabel>
+                        <Input
+                          type="tel"
+                          placeholder="Enter the phone number"
+                          required
+                          value={registerFormData.phoneNumber}
+                          onChange={(e) =>
+                            setRegisterFormData((prev) => ({
+                              ...prev,
+                              phoneNumber: e.target.value,
+                            }))
+                          }
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel>Admin Password *</FieldLabel>
+                        <Input
+                          type="password"
+                          placeholder="Create an admin password"
+                          value={registerFormData.password}
+                          onChange={(e) =>
+                            setRegisterFormData((prev) => ({
+                              ...prev,
+                              password: e.target.value,
+                            }))
+                          }
+                        />
+                      </Field>
+                      <Field>
+                        <FieldLabel>Confirm Password *</FieldLabel>
+                        <Input
+                          type="password"
+                          placeholder="Confirm your admin password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                        />
+                      </Field>
+                    </div>
+                  </FieldGroup>
                   <Field>
-                    <FieldLabel>Administrator Full Name *</FieldLabel>
-                    <Input type="text" placeholder="Enter School Name" />
+                    <Button type="submit">
+                      <CheckCircle /> Register School & Enter Admin Dashboard
+                    </Button>
                   </Field>
-                  <div className="grid grid-cols-2 gap-4">
-                    <Field>
-                      <FieldLabel>Official Email Address *</FieldLabel>
-                      <Input type="email" placeholder="Enter School Name" />
-                    </Field>
-                    <Field>
-                      <FieldLabel>Phone Number</FieldLabel>
-                      <Input type="tel" placeholder="Enter School Name" />
-                    </Field>
-                    <Field>
-                      <FieldLabel>Admin Password *</FieldLabel>
-                      <Input type="password" placeholder="Enter School Name" />
-                    </Field>
-                    <Field>
-                      <FieldLabel>Confirm Password *</FieldLabel>
-                      <Input type="password" placeholder="Enter School Name" />
-                    </Field>
-                  </div>
                 </FieldGroup>
-                <Field>
-                  <Button>
-                    <CheckCircle /> Register School & Enter Admin Dashboard
-                  </Button>
-                </Field>
-              </FieldGroup>
+              </form>
             </TabsContent>
           </Tabs>
         </div>

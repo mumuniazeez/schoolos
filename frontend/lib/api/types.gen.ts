@@ -439,8 +439,10 @@ export type AuthControllerSignupV1Errors = {
 export type AuthControllerSignupV1Error = AuthControllerSignupV1Errors[keyof AuthControllerSignupV1Errors];
 
 export type AuthControllerSignupV1Responses = {
-    201: unknown;
+    201: LoginResponseDto;
 };
+
+export type AuthControllerSignupV1Response = AuthControllerSignupV1Responses[keyof AuthControllerSignupV1Responses];
 
 export type UsersControllerFindMeV1Data = {
     body?: never;
