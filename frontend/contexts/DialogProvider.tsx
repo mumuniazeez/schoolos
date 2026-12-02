@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 type DialogContextValue = {
   openCreateAcademicSessionModal: boolean;
   setOpenCreateAcademicSessionModal: (open: boolean) => void;
+  openCreateAcademicTermModal: boolean;
+  setOpenCreateAcademicTermModal: (open: boolean) => void;
 };
 
 const DialogContext = createContext<DialogContextValue | null>(null);
@@ -19,13 +21,16 @@ export const useDialogContext = () => {
 
 const DialogProvider = ({ children }: { children: ReactNode }) => {
   const [openCreateAcademicSessionModal, setOpenCreateAcademicSessionModal] =
-    useState(true);
+    useState(false);
+  const [openCreateAcademicTermModal, setOpenCreateAcademicTermModal] =
+    useState(false);
 
   return (
     <DialogContext.Provider
       value={{
         openCreateAcademicSessionModal,
         setOpenCreateAcademicSessionModal,
+        openCreateAcademicTermModal,setOpenCreateAcademicTermModal
       }}
     >
       {children}

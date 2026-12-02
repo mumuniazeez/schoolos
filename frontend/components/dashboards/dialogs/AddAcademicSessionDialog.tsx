@@ -19,11 +19,11 @@ export default function AddAcademicSessionDialog() {
     useDialogContext();
 
   return (
-    <form>
-      <Dialog
-        open={openCreateAcademicSessionModal}
-        onOpenChange={(open) => setOpenCreateAcademicSessionModal(open)}
-      >
+    <Dialog
+      open={openCreateAcademicSessionModal}
+      onOpenChange={(open) => setOpenCreateAcademicSessionModal(open)}
+    >
+      <form>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Add Academic Session</DialogTitle>
@@ -53,14 +53,14 @@ export default function AddAcademicSessionDialog() {
           </FieldGroup>
           <DialogFooter>
             <DialogClose>
-              <Button variant={"ghost"} type="button">
+              <Button variant={"outline"} type="button">
                 Cancel
               </Button>
             </DialogClose>
             <Button type="submit">Create Academic session</Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
-    </form>
+      </form>
+    </Dialog>
   );
 }
