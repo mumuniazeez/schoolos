@@ -19,11 +19,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDialogContext } from "@/contexts/DialogProvider";
+import { useAcademicSessionStore } from "@/stores/academicSessions.store";
 import React from "react";
 
 export default function AddAcademicTermDialog() {
   const { openCreateAcademicTermModal, setOpenCreateAcademicTermModal } =
     useDialogContext();
+  const {} = useAcademicSessionStore();
 
   return (
     <Dialog
@@ -81,11 +83,13 @@ export default function AddAcademicTermDialog() {
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <DialogClose>
-              <Button variant={"outline"} type="button">
-                Cancel
-              </Button>
-            </DialogClose>
+            <DialogClose
+              render={
+                <Button type="button" variant={"outline"}>
+                  Cancel
+                </Button>
+              }
+            />
             <Button type="submit">Add Term</Button>
           </DialogFooter>
         </DialogContent>

@@ -52,11 +52,7 @@ export default function AddAcademicSessionDialog() {
             </Field>
           </FieldGroup>
           <DialogFooter>
-            <DialogClose>
-              <Button variant={"outline"} type="button">
-                Cancel
-              </Button>
-            </DialogClose>
+            <DialogClose render={<Button type="button"  variant={"outline"}>Cancel</Button>} />
             <Button type="submit">Create Academic session</Button>
           </DialogFooter>
         </DialogContent>
