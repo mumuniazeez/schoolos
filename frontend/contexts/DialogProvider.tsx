@@ -7,6 +7,8 @@ type DialogContextValue = {
   setOpenCreateAcademicSessionModal: (open: boolean) => void;
   openCreateAcademicTermModal: boolean;
   setOpenCreateAcademicTermModal: (open: boolean) => void;
+  openCreateClassRoomModal: boolean;
+  setOpenCreateClassRoomModal: (open: boolean) => void;
 };
 
 const DialogContext = createContext<DialogContextValue | null>(null);
@@ -24,13 +26,18 @@ const DialogProvider = ({ children }: { children: ReactNode }) => {
     useState(false);
   const [openCreateAcademicTermModal, setOpenCreateAcademicTermModal] =
     useState(false);
+  const [openCreateClassRoomModal, setOpenCreateClassRoomModal] =
+    useState(false);
 
   return (
     <DialogContext.Provider
       value={{
         openCreateAcademicSessionModal,
         setOpenCreateAcademicSessionModal,
-        openCreateAcademicTermModal,setOpenCreateAcademicTermModal
+        openCreateAcademicTermModal,
+        setOpenCreateAcademicTermModal,
+        openCreateClassRoomModal,
+        setOpenCreateClassRoomModal,
       }}
     >
       {children}

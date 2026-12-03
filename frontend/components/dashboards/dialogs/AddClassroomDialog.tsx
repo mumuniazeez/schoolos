@@ -23,14 +23,14 @@ import { useAcademicSessionStore } from "@/stores/academicSessions.store";
 import React from "react";
 
 export default function AddClassroomDialog() {
-  const { openCreateAcademicTermModal, setOpenCreateAcademicTermModal } =
+  const { openCreateClassRoomModal, setOpenCreateClassRoomModal } =
     useDialogContext();
   const {} = useAcademicSessionStore();
 
   return (
     <Dialog
-      open={openCreateAcademicTermModal}
-      onOpenChange={(open) => setOpenCreateAcademicTermModal(open)}
+      open={openCreateClassRoomModal}
+      onOpenChange={(open) => setOpenCreateClassRoomModal(open)}
     >
       <form>
         <DialogContent>

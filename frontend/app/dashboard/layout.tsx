@@ -7,6 +7,7 @@ import AuthProvider from "@/contexts/AuthProvider";
 import DialogProvider from "@/contexts/DialogProvider";
 import AddAcademicSessionDialog from "@/components/dashboards/dialogs/AddAcademicSessionDialog";
 import AddAcademicTermDialog from "@/components/dashboards/dialogs/AddAcademicTermDialog";
+import AddClassroomDialog from "@/components/dashboards/dialogs/AddClassroomDialog";
 
 export default function DashboardLayout({
   children,
@@ -28,6 +29,7 @@ export default function DashboardLayout({
         </div>
         <AddAcademicSessionDialog />
         <AddAcademicTermDialog />
+        <AddClassroomDialog />
       </DialogProvider>
     </AuthProvider>
   );

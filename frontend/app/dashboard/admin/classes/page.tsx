@@ -1,10 +1,20 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, Ellipsis, GraduationCap, Plus, ChevronDown, Search } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Ellipsis,
+  GraduationCap,
+  Plus,
+  ChevronDown,
+  Search,
+} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { useDialogContext } from "@/contexts/DialogProvider";
 
 export default function Classes() {
+  const { setOpenCreateClassRoomModal } = useDialogContext();
   const data = [
     {
       code: "CLS 101",
@@ -48,7 +58,7 @@ export default function Classes() {
       name: "Dr. Hadiza Usman",
       slots: "25 / 35 seats",
     },
-  ]
+  ];
 
   return (
     <div className="p-8 max-w-7xl mx-auto">
@@ -62,27 +72,37 @@ export default function Classes() {
             Classes & Academic Arms
           </h1>
           <p className="text-zinc-500 text-sm mt-1">
-            Configure classroom arms, assign designated class teachers, and manage seat capacities.
+            Configure classroom arms, assign designated class teachers, and
+            manage seat capacities.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button className="rounded-md bg-zinc-900 hover:bg-zinc-800 text-white cursor-pointer">
-            <Plus className="w-4 h-4 mr-1" /> New Classroom
+          <Button onClick={() => setOpenCreateClassRoomModal(true)}>
+            <Plus /> New Classroom
           </Button>
-          <Button variant="outline" className="rounded-md border-zinc-300 hover:bg-zinc-100 cursor-pointer">
-            <Plus className="w-4 h-4 mr-1" /> New Term
+          <Button variant="outline">
+            <Plus /> New Term
           </Button>
         </div>
       </div>
 
       <div className="flex gap-1 bg-zinc-100 p-1 w-fit rounded-lg mb-6 border border-zinc-200/60">
-        <Button variant="ghost" className="text-xs font-medium h-8 px-3 rounded-md bg-white shadow-xs text-zinc-900">
+        <Button
+          variant="ghost"
+          className="text-xs font-medium h-8 px-3 rounded-md bg-white shadow-xs text-zinc-900"
+        >
           Classrooms (6)
         </Button>
-        <Button variant="ghost" className="text-xs font-medium h-8 px-3 rounded-md text-zinc-600 hover:text-zinc-900">
+        <Button
+          variant="ghost"
+          className="text-xs font-medium h-8 px-3 rounded-md text-zinc-600 hover:text-zinc-900"
+        >
           Class Levels (6)
         </Button>
-        <Button variant="ghost" className="text-xs font-medium h-8 px-3 rounded-md text-zinc-600 hover:text-zinc-900">
+        <Button
+          variant="ghost"
+          className="text-xs font-medium h-8 px-3 rounded-md text-zinc-600 hover:text-zinc-900"
+        >
           Arms (6)
         </Button>
       </div>
@@ -90,13 +110,13 @@ export default function Classes() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="relative w-full sm:w-[380px]">
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
-          <Input 
-            type="search" 
-            placeholder="Search Classes (e.g. JSS 2 Gold)..." 
+          <Input
+            type="search"
+            placeholder="Search Classes (e.g. JSS 2 Gold)..."
             className="pl-9 bg-white border-zinc-300 focus-visible:ring-zinc-400"
           />
         </div>
-        
+
         <div className="flex items-center gap-2 text-sm text-zinc-600">
           <span className="text-zinc-500">Category:</span>
           <div className="flex items-center gap-1 px-3 py-1.5 bg-white border border-zinc-300 rounded-md shadow-2xs cursor-pointer hover:bg-zinc-50">
@@ -116,12 +136,17 @@ export default function Classes() {
 
         <div className="divide-y divide-zinc-200">
           {data.map((item, index) => (
-            <div key={index} className="grid grid-cols-12 items-center px-6 py-4 hover:bg-zinc-50/80 transition-colors">
+            <div
+              key={index}
+              className="grid grid-cols-12 items-center px-6 py-4 hover:bg-zinc-50/80 transition-colors"
+            >
               <div className="col-span-3 flex items-center gap-3">
                 <div className="w-8 h-8 rounded-md bg-zinc-100 flex items-center justify-center text-zinc-700 border border-zinc-200">
                   <GraduationCap className="w-4 h-4" />
                 </div>
-                <span className="font-semibold text-sm text-zinc-900">{item.title}</span>
+                <span className="font-semibold text-sm text-zinc-900">
+                  {item.title}
+                </span>
               </div>
 
               <div className="col-span-4 text-sm text-zinc-700 font-medium">
@@ -145,15 +170,25 @@ export default function Classes() {
       <div className="flex items-center justify-between mt-6 text-sm">
         <p className="text-zinc-500">Showing 1 to 6 of 6 records</p>
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="icon" className="h-8 w-8 border-zinc-300 disabled:opacity-40" disabled>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 border-zinc-300 disabled:opacity-40"
+            disabled
+          >
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="text-zinc-600 font-medium text-xs">Page 1 of 1</span>
-          <Button variant="outline" size="icon" className="h-8 w-8 border-zinc-300 disabled:opacity-40" disabled>
+          <Button
+            variant="outline"
+            size="icon"
+            className="h-8 w-8 border-zinc-300 disabled:opacity-40"
+            disabled
+          >
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
     </div>
-  )
+  );
 }
