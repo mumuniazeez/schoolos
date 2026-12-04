@@ -17,6 +17,7 @@ Frontend:
 - TailwindCSS
 - Shadcn
 - HeyApi
+- Zustand
 
 Backend:
 
