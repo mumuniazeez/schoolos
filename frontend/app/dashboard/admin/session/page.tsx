@@ -5,7 +5,6 @@ import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { useDialogContext } from "@/contexts/DialogProvider";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AcademicSessionResponseDto, AcademicTermResponseDto } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import * as api from "@/lib/api";
 import { useAcademicSessionStore } from "@/stores/academicSessions.store";
@@ -20,47 +19,6 @@ export default function Session() {
 
   const { setOpenCreateAcademicSessionModal, setOpenCreateAcademicTermModal } =
     useDialogContext();
-
-  const sessionsData = [
-    {
-      year: "2023/2024 Academic Year",
-      startDate: "11 Sept 2023",
-      endDate: "19 Jul 2024",
-      status: "Archived / Inactive",
-      Actions: <Ellipsis className="w-4 h-4" />,
-    },
-    {
-      year: "2024/2025 Academic Year",
-      startDate: "9 Sept 2024",
-      endDate: "18 Jul 2025",
-      status: "Current Active Session",
-      Actions: <Ellipsis className="w-4 h-4" />,
-    },
-  ];
-
-  const termsData = [
-    {
-      year: "First Term (2024/2025)",
-      startDate: "9 Sept 2024",
-      endDate: "15 Dec 2024",
-      status: "Completed",
-      Actions: <Ellipsis className="w-4 h-4" />,
-    },
-    {
-      year: "Second Term (2024/2025)",
-      startDate: "6 Jan 2025",
-      endDate: "10 Apr 2025",
-      status: "Current Active Term",
-      Actions: <Ellipsis className="w-4 h-4" />,
-    },
-    {
-      year: "Third Term (2024/2025)",
-      startDate: "28 Apr 2025",
-      endDate: "18 Jul 2025",
-      status: "Upcoming",
-      Actions: <Ellipsis className="w-4 h-4" />,
-    },
-  ];
 
   useEffect(() => {
     async function load() {
@@ -77,17 +35,18 @@ export default function Session() {
       if (academicSessionRes.error || academicTermRes.error) {
         //handle error
         console.log(academicSessionRes.error, academicTermRes.error);
+        setAcademicSessions([]);
       } else {
         setAcademicSessions(academicSessionRes.data);
         setAcademicTerms(academicTermRes.data);
       }
       setIsLoading(false);
     }
-    load()
+    load();
   }, [setAcademicSessions, setAcademicTerms]);
 
-  const currentData =
-    activeTab === "academic-sessions" ? sessionsData : termsData;
+  const isSessionsTab = activeTab === "academic-sessions";
+  const currentData = isSessionsTab ? academicSessions : academicTerms;
 
   return (
     <div className="p-10">
@@ -117,9 +76,11 @@ export default function Session() {
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v)}>
         <TabsList>
           <TabsTrigger value={"academic-sessions"}>
-            Academic Sessions (2)
+            Academic Sessions ({academicSessions.length})
           </TabsTrigger>
-          <TabsTrigger value={"school-terms"}>School Terms (3)</TabsTrigger>
+          <TabsTrigger value={"school-terms"}>
+            School Terms ({academicTerms.length})
+          </TabsTrigger>
         </TabsList>
 
         <Input
@@ -142,8 +103,8 @@ export default function Session() {
             </div>
 
             <div className="divide-y divide-zinc-200">
-              {academicSessions.length === 0 && academicTerms.length === 0
-                ? Array.from({ length: 4 }, (_, index) => (
+              {isLoading ? (
+                Array.from({ length: 4 }, (_, index) => (
                     <div
                       key={index}
                       className="grid grid-cols-12 items-center px-6 py-5"
@@ -163,34 +124,41 @@ export default function Session() {
                       </div>
                     </div>
                   ))
-                : currentData.map((item, index) => (
+              ) : currentData.length === 0 ? (
+                <p className="px-6 py-8 text-center text-sm text-zinc-500">
+                  No {isSessionsTab ? "academic sessions" : "academic terms"}{" "}
+                  yet.
+                </p>
+              ) : (
+                currentData.map((item) => (
                     <div
-                      key={index}
+                      key={item.id}
                       className="grid grid-cols-12 items-center px-6 py-5 hover:bg-zinc-50/80 transition-colors"
                     >
                       <div className="col-span-4 flex items-center gap-2.5">
                         <Calendar className="w-4 h-4 text-zinc-600" />
                         <span className="text-xs font-medium text-zinc-800">
-                          {item.year}
+                          {item.name}
                         </span>
                       </div>
                       <div className="col-span-3">
                         <span className="text-xs text-zinc-600">
-                          {item.startDate}
+                          {new Date(item.startData).toLocaleDateString()}
                         </span>
                       </div>
                       <div className="col-span-3">
                         <span className="text-xs text-zinc-600">
-                          {item.endDate}
+                          {new Date(item.endData).toLocaleDateString()}
                         </span>
                       </div>
                       <div className="col-span-2 flex justify-end">
                         <button className="w-8 h-8 rounded-md hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer">
-                          {item.Actions}
+                          <Ellipsis className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
-                  ))}
+                  ))
+              )}
             </div>
           </div>
         </div>

@@ -47,6 +47,7 @@ export default function AuthProvider({
       });
 
       if (userRes.error) {
+        router.push("/")
       } else {
         setUser(userRes.data);
         if (user?.role === "school_admin") router.push("/dashboard/admin");
