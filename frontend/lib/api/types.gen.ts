@@ -329,8 +329,8 @@ export type UpdateSubjectDto = {
 
 export type CreateAcademicSessionDto = {
     name: string;
-    startData: Date;
-    endData: Date;
+    startDate: Date;
+    endDate: Date;
     status: 'active' | 'inactive';
     schoolId: string;
 };
@@ -338,8 +338,8 @@ export type CreateAcademicSessionDto = {
 export type AcademicSessionResponseDto = {
     id: string;
     name: string;
-    startData: Date;
-    endData: Date;
+    startDate: Date;
+    endDate: Date;
     status: 'active' | 'inactive';
     schoolId: string;
     createdAt: Date;
@@ -361,8 +361,8 @@ export type CreateAcademicTermDto = {
 export type AcademicSessionBaseResponseDto = {
     id: string;
     name: string;
-    startData: Date;
-    endData: Date;
+    startDate: Date;
+    endDate: Date;
     status: 'active' | 'inactive';
     schoolId: string;
     createdAt: Date;

@@ -8,9 +8,9 @@ export class CreateAcademicTermDto implements Omit<
   @ApiProperty()
   name!: string;
   @ApiProperty()
-  startData!: Date;
+  startDate!: Date;
   @ApiProperty()
-  endData!: Date;
+  endDate!: Date;
   @ApiProperty({ enum: $Enums.AcademicTermStatus, default: 'active' })
   status!: $Enums.AcademicTermStatus;
   @ApiProperty()

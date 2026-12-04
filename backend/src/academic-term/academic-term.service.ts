@@ -19,7 +19,7 @@ export class AcademicTermService {
     createAcademicTermDto: CreateAcademicTermDto,
     user: User,
   ): Promise<AcademicTermResponseDto> {
-    const { academicSessionId, endData, name, startData, status } =
+    const { academicSessionId, endDate, name, startDate, status } =
       createAcademicTermDto;
 
     const academicSession = await this.prisma.academicSession.findUnique({
@@ -37,9 +37,9 @@ export class AcademicTermService {
 
       return await tx.academicTerm.create({
         data: {
-          endData,
+          endDate,
           name,
-          startData,
+          startDate,
           academicSession: { connect: { id: academicSessionId } },
         },
         include: { academicSession: true },

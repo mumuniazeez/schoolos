@@ -1,4 +1,5 @@
 "use client";
+// export const instant = false
 import { Button } from "@/components/ui/button";
 import { Calendar, Ellipsis, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -37,6 +38,7 @@ export default function Session() {
         console.log(academicSessionRes.error, academicTermRes.error);
         setAcademicSessions([]);
       } else {
+        console.log(academicSessionRes.data, academicTermRes.data)
         setAcademicSessions(academicSessionRes.data);
         setAcademicTerms(academicTermRes.data);
       }
@@ -86,7 +88,7 @@ export default function Session() {
         <Input
           type="search"
           placeholder={`Search ${activeTab} (e.g. 2024/2025)...`}
-          className="my-5 w-[400px]"
+          className="my-5 w-100"
         />
 
         <div className="w-full mx-auto">

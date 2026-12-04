@@ -156,8 +156,8 @@ export const subjectControllerUpdateV1ResponseTransformer = async (data: any): P
 };
 
 const academicSessionResponseDtoSchemaResponseTransformer = (data: any) => {
-    data.startData = new Date(data.startData);
-    data.endData = new Date(data.endData);
+    data.startDate = new Date(data.startDate);
+    data.endDate = new Date(data.endDate);
     data.createdAt = new Date(data.createdAt);
     data.updatedAt = new Date(data.updatedAt);
     return data;
@@ -184,8 +184,8 @@ export const academicSessionControllerUpdateV1ResponseTransformer = async (data:
 };
 
 const academicSessionBaseResponseDtoSchemaResponseTransformer = (data: any) => {
-    data.startData = new Date(data.startData);
-    data.endData = new Date(data.endData);
+    data.startDate = new Date(data.startDate);
+    data.endDate = new Date(data.endDate);
     data.createdAt = new Date(data.createdAt);
     data.updatedAt = new Date(data.updatedAt);
     return data;
