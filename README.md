@@ -36,6 +36,33 @@ Complete an MVP which includes:
 
 The rest are future plans
 
+## Running this locally
+
+This is a monorepo with two workspaces managed with PNPM.
+
+1. Setup ENV
+   In both `~/frontend` and `~/backend` there are `.env.example` included, you can copy those variables into a `.env` file in the `~/frontend` and `~/backend`.
+2. Running the Frontend Alone
+
+   ```bash
+   cd frontend
+   pnpm dev
+   ```
+
+3. Running the Backend Alone
+
+   ```bash
+   cd backend
+   pnpm start:dev
+   ```
+
+4. Running the both together
+   In the root directory, run:
+   ```bash
+   pnpm dev
+   ```
+   This starts up the frontend and backend server together
+
 ## Contributing
 
 Feel free to create a PR and make changes
