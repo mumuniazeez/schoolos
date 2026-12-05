@@ -16,17 +16,19 @@ import { useDialogContext } from "@/contexts/DialogProvider";
 import * as api from "@/lib/api";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
+import { useAuthContext } from "@/contexts/AuthProvider";
 
 export default function AddAcademicSessionDialog() {
   const { openCreateAcademicSessionModal, setOpenCreateAcademicSessionModal } =
     useDialogContext();
+  const { school } = useAuthContext();
 
   const [submitting, setSubmitting] = useState(false);
 
   const [inputData, setInputData] = useState<api.CreateAcademicSessionDto>({
     name: "",
     endDate: "" as never as Date,
-    schoolId: "",
+    schoolId: school?.id || "",
     startDate: "" as never as Date,
     status: "active",
   });

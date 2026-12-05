@@ -1,7 +1,7 @@
 import { CheckSquare, Plus, UserCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export default function () {
+export default function Page () {
   return (
     <>
       <div className="p-10 ">
