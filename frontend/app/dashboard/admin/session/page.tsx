@@ -10,6 +10,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 import * as api from "@/lib/api";
 import { useAcademicSessionStore } from "@/stores/academicSessions.store";
 import { useAcademicTermStore } from "@/stores/academicTerms.store";
+import { toast } from "sonner";
+
+function getErrorMessage(error: unknown): string {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    return error.message;
+  }
+  return error instanceof Error ? error.message : "Please try again.";
+}
 
 export default function Session() {
   const [activeTab, setActiveTab] = useState("academic-sessions");
@@ -17,38 +30,97 @@ export default function Session() {
   const { academicTerms, setAcademicTerms } = useAcademicTermStore();
 
   const [isLoading, setIsLoading] = useState(true);
+  const [loadErrors, setLoadErrors] = useState<{
+    sessions: string | null;
+    terms: string | null;
+  }>({ sessions: null, terms: null });
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   const { setOpenCreateAcademicSessionModal, setOpenCreateAcademicTermModal } =
     useDialogContext();
 
   useEffect(() => {
     async function load() {
-      const access_token = localStorage.getItem("access_token");
-      const [academicSessionRes, academicTermRes] = await Promise.all([
-        api.academicSession.academicSessionControllerFindAllV1({
-          auth: access_token!,
-        }),
-        api.academicTerm.academicTermControllerFindAllV1({
-          auth: access_token!,
-        }),
-      ]);
+      setIsLoading(true);
+      setLoadErrors({ sessions: null, terms: null });
 
-      if (academicSessionRes.error || academicTermRes.error) {
-        //handle error
-        console.log(academicSessionRes.error, academicTermRes.error);
+      try {
+        const accessToken = localStorage.getItem("access_token");
+        if (!accessToken) {
+          throw new Error("Your session has expired. Please sign in again.");
+        }
+
+        const [sessionResult, termResult] = await Promise.allSettled([
+          api.academicSession.academicSessionControllerFindAllV1({
+            auth: accessToken,
+          }),
+          api.academicTerm.academicTermControllerFindAllV1({
+            auth: accessToken,
+          }),
+        ]);
+        const sessionError =
+          sessionResult.status === "rejected"
+            ? getErrorMessage(sessionResult.reason)
+            : sessionResult.value.error
+              ? getErrorMessage(sessionResult.value.error)
+              : null;
+        const termError =
+          termResult.status === "rejected"
+            ? getErrorMessage(termResult.reason)
+            : termResult.value.error
+              ? getErrorMessage(termResult.value.error)
+              : null;
+
+        if (sessionError) {
+          setAcademicSessions([]);
+        } else {
+          setAcademicSessions(
+            sessionResult.status === "fulfilled"
+              ? (sessionResult.value.data ?? [])
+              : [],
+          );
+        }
+
+        if (termError) {
+          setAcademicTerms([]);
+        } else {
+          setAcademicTerms(
+            termResult.status === "fulfilled"
+              ? (termResult.value.data ?? [])
+              : [],
+          );
+        }
+
+        setLoadErrors({ sessions: sessionError, terms: termError });
+
+        if (sessionError) {
+          toast.error("Unable to load academic sessions", {
+            description: sessionError,
+          });
+        }
+        if (termError) {
+          toast.error("Unable to load academic terms", {
+            description: termError,
+          });
+        }
+      } catch (error) {
+        const message = getErrorMessage(error);
         setAcademicSessions([]);
-      } else {
-        console.log(academicSessionRes.data, academicTermRes.data)
-        setAcademicSessions(academicSessionRes.data);
-        setAcademicTerms(academicTermRes.data);
+        setAcademicTerms([]);
+        setLoadErrors({ sessions: message, terms: message });
+        toast.error("Unable to load sessions and terms", {
+          description: message,
+        });
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     }
     load();
-  }, [setAcademicSessions, setAcademicTerms]);
+  }, [loadAttempt, setAcademicSessions, setAcademicTerms]);
 
   const isSessionsTab = activeTab === "academic-sessions";
   const currentData = isSessionsTab ? academicSessions : academicTerms;
+  const currentError = isSessionsTab ? loadErrors.sessions : loadErrors.terms;
 
   return (
     <div className="p-10">
@@ -107,25 +179,36 @@ export default function Session() {
             <div className="divide-y divide-zinc-200">
               {isLoading ? (
                 Array.from({ length: 4 }, (_, index) => (
-                    <div
-                      key={index}
-                      className="grid grid-cols-12 items-center px-6 py-5"
-                    >
-                      <div className="col-span-4 flex items-center gap-2.5">
-                        <Skeleton className="h-4 w-4" />
-                        <Skeleton className="h-4 w-40" />
-                      </div>
-                      <div className="col-span-3">
-                        <Skeleton className="h-4 w-24" />
-                      </div>
-                      <div className="col-span-3">
-                        <Skeleton className="h-4 w-24" />
-                      </div>
-                      <div className="col-span-2 flex justify-end">
-                        <Skeleton className="h-8 w-8" />
-                      </div>
+                  <div
+                    key={index}
+                    className="grid grid-cols-12 items-center px-6 py-5"
+                  >
+                    <div className="col-span-4 flex items-center gap-2.5">
+                      <Skeleton className="h-4 w-4" />
+                      <Skeleton className="h-4 w-40" />
                     </div>
-                  ))
+                    <div className="col-span-3">
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <div className="col-span-3">
+                      <Skeleton className="h-4 w-24" />
+                    </div>
+                    <div className="col-span-2 flex justify-end">
+                      <Skeleton className="h-8 w-8" />
+                    </div>
+                  </div>
+                ))
+              ) : currentError ? (
+                <div className="px-6 py-8 text-center">
+                  <p className="text-sm text-zinc-600">{currentError}</p>
+                  <Button
+                    variant="outline"
+                    className="mt-4"
+                    onClick={() => setLoadAttempt((attempt) => attempt + 1)}
+                  >
+                    Try again
+                  </Button>
+                </div>
               ) : currentData.length === 0 ? (
                 <p className="px-6 py-8 text-center text-sm text-zinc-500">
                   No {isSessionsTab ? "academic sessions" : "academic terms"}{" "}
@@ -133,33 +216,33 @@ export default function Session() {
                 </p>
               ) : (
                 currentData.map((item) => (
-                    <div
-                      key={item.id}
-                      className="grid grid-cols-12 items-center px-6 py-5 hover:bg-zinc-50/80 transition-colors"
-                    >
-                      <div className="col-span-4 flex items-center gap-2.5">
-                        <Calendar className="w-4 h-4 text-zinc-600" />
-                        <span className="text-xs font-medium text-zinc-800">
-                          {item.name}
-                        </span>
-                      </div>
-                      <div className="col-span-3">
-                        <span className="text-xs text-zinc-600">
-                          {new Date(item.startData).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <div className="col-span-3">
-                        <span className="text-xs text-zinc-600">
-                          {new Date(item.endData).toLocaleDateString()}
-                        </span>
-                      </div>
-                      <div className="col-span-2 flex justify-end">
-                        <button className="w-8 h-8 rounded-md hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer">
-                          <Ellipsis className="w-4 h-4" />
-                        </button>
-                      </div>
+                  <div
+                    key={item.id}
+                    className="grid grid-cols-12 items-center px-6 py-5 hover:bg-zinc-50/80 transition-colors"
+                  >
+                    <div className="col-span-4 flex items-center gap-2.5">
+                      <Calendar className="w-4 h-4 text-zinc-600" />
+                      <span className="text-xs font-medium text-zinc-800">
+                        {item.name}
+                      </span>
                     </div>
-                  ))
+                    <div className="col-span-3">
+                      <span className="text-xs text-zinc-600">
+                        {new Date(item.startDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="col-span-3">
+                      <span className="text-xs text-zinc-600">
+                        {new Date(item.endDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                    <div className="col-span-2 flex justify-end">
+                      <button className="w-8 h-8 rounded-md hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer">
+                        <Ellipsis className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                ))
               )}
             </div>
           </div>

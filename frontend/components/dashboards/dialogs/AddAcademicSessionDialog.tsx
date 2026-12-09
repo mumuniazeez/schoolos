@@ -17,11 +17,14 @@ import * as api from "@/lib/api";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthContext } from "@/contexts/AuthProvider";
+import { useAcademicSessionStore } from "@/stores/academicSessions.store";
 
 export default function AddAcademicSessionDialog() {
   const { openCreateAcademicSessionModal, setOpenCreateAcademicSessionModal } =
     useDialogContext();
   const { school } = useAuthContext();
+  const { addAcademicSession, setAcademicSessions, academicSessions } =
+    useAcademicSessionStore();
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -33,10 +36,42 @@ export default function AddAcademicSessionDialog() {
     status: "active",
   });
 
-  const handleSubmit = () => {
+  const handleCreateAcademicSession = async () => {
     const { endDate, name, startDate, status } = inputData;
     if (!name || !startDate || !endDate || !status)
       return toast.error("Fill in all the fields");
+    alert(school?.id);
+
+    const access_token = localStorage.getItem("access_token");
+
+    setSubmitting(true);
+
+    const res = await api.academicSession.academicSessionControllerCreateV1({
+      body: {
+        ...inputData,
+        startDate: new Date(inputData.startDate),
+        endDate: new Date(inputData.endDate),
+        schoolId: school!.id,
+      },
+      auth: access_token!,
+    });
+
+    if (res.error) {
+      // handle error
+      console.log(res.error);
+      toast.error("Failed to create session", {
+        description: res.error.message,
+      });
+    } else {
+      toast.success("Academic Session created");
+      if (res.data.status === "active")
+        setAcademicSessions(
+          academicSessions.map((a) => ({ ...a, status: "inactive" })),
+        );
+      addAcademicSession(res.data);
+      setOpenCreateAcademicSessionModal(false)
+    }
+    setSubmitting(false);
   };
 
   return (
@@ -120,7 +155,11 @@ export default function AddAcademicSessionDialog() {
                 </Button>
               }
             />
-            <Button type="submit" disabled={submitting} onClick={handleSubmit}>
+            <Button
+              type="submit"
+              disabled={submitting}
+              onClick={handleCreateAcademicSession}
+            >
               {submitting && <Loader className="animate-spin" />} Create
               Academic session
             </Button>

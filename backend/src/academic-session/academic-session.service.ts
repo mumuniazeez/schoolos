@@ -22,7 +22,7 @@ export class AcademicSessionService {
     const { endDate, name, schoolId, startDate, status } =
       createAcademicSessionDto;
     const school = await this.prisma.school.findUnique({
-      where: { id: schoolId, users: { some: { id: user.schoolId } } },
+      where: { id: schoolId, users: { some: { id: user.id } } },
     });
     if (!school) throw new NotFoundException('School not found');
 

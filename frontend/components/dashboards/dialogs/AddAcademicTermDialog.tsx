@@ -19,13 +19,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useDialogContext } from "@/contexts/DialogProvider";
+import { CreateAcademicTermDto } from "@/lib/api";
 import { useAcademicSessionStore } from "@/stores/academicSessions.store";
-import React from "react";
+import React, { useState } from "react";
 
 export default function AddAcademicTermDialog() {
   const { openCreateAcademicTermModal, setOpenCreateAcademicTermModal } =
     useDialogContext();
-  const {} = useAcademicSessionStore();
+  const { academicSessions } = useAcademicSessionStore();
+
+  const [inputData, setInputData] = useState<CreateAcademicTermDto>({
+    academicSessionId: "",
+    endDate: "" as never as Date,
+    name: "",
+    startDate: "" as never as Date,
+    status: "active",
+  });
 
   return (
     <Dialog
@@ -43,43 +52,97 @@ export default function AddAcademicTermDialog() {
           <FieldGroup>
             <Field>
               <FieldLabel>Academic Session</FieldLabel>
-              <Select>
+              <Select
+                items={academicSessions.map((a) => ({
+                  label: a.name,
+                  value: a.id,
+                }))}
+                value={inputData.academicSessionId}
+                onValueChange={(value) =>
+                  setInputData((prev) => ({
+                    ...prev,
+                    academicSessionId: value || "",
+                  }))
+                }
+              >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder="Select academic session" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem>Academic Session 2023/2024</SelectItem>
-                  <SelectItem>Academic Session 2024/2025</SelectItem>
-                  <SelectItem>Academic Session 2025/2026</SelectItem>
+                  {academicSessions.map((a) => (
+                    <SelectItem key={a.id} value={a.id}>
+                      {a.name}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </Field>
             <Field>
               <FieldLabel>Term Name</FieldLabel>
-              <Select>
+              <Select
+                value={inputData.name}
+                onValueChange={(value) =>
+                  setInputData((prev) => ({
+                    ...prev,
+                    name: value || "",
+                  }))
+                }
+              >
                 <SelectTrigger>
-                  <SelectValue />
+                  <SelectValue placeholder="Select term name" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem>First Term</SelectItem>
-                  <SelectItem>Second Term</SelectItem>
-                  <SelectItem>Third Term</SelectItem>
+                  <SelectItem value={"First Term"}>First Term</SelectItem>
+                  <SelectItem value={"Second Term"}>Second Term</SelectItem>
+                  <SelectItem value={"Third Term"}>Third Term</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
             <div className="grid grid-cols-2 gap-4">
               <Field>
                 <FieldLabel>Start Date</FieldLabel>
-                <Input type="date" required />
+                <Input
+                  type="date"
+                  required
+                  value={inputData.startDate as never as string}
+                  onChange={(e) =>
+                    setInputData((prev) => ({
+                      ...prev,
+                      startDate: e.target.value as never as Date,
+                    }))
+                  }
+                />
               </Field>
               <Field>
                 <FieldLabel>End Date</FieldLabel>
-                <Input type="date" required />
+                <Input
+                  type="date"
+                  required
+                  value={inputData.endDate as never as string}
+                  onChange={(e) =>
+                    setInputData((prev) => ({
+                      ...prev,
+                      endDate: e.target.value as never as Date,
+                    }))
+                  }
+                />
               </Field>
             </div>
             <Field orientation="horizontal">
-              <Checkbox />
-              <FieldLabel>Set immediately as current active session</FieldLabel>
+              <Checkbox
+                name="active-term"
+                id="active-term"
+                checked={inputData.status === "active"}
+                onCheckedChange={(checked) =>
+                  setInputData((prev) => ({
+                    ...prev,
+                    status: checked ? "active" : "inactive",
+                  }))
+                }
+              />
+              <FieldLabel htmlFor="active-term">
+                Set immediately as current active session
+              </FieldLabel>
             </Field>
           </FieldGroup>
           <DialogFooter>
