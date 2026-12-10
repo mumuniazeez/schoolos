@@ -1,7 +1,7 @@
 "use client";
 // export const instant = false
 import { Button } from "@/components/ui/button";
-import { Calendar, Ellipsis, Plus } from "lucide-react";
+import { Calendar, CheckCircle, Ellipsis, Plus, Trash } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { useDialogContext } from "@/contexts/DialogProvider";
@@ -11,6 +11,13 @@ import * as api from "@/lib/api";
 import { useAcademicSessionStore } from "@/stores/academicSessions.store";
 import { useAcademicTermStore } from "@/stores/academicTerms.store";
 import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 
 function getErrorMessage(error: unknown): string {
   if (
@@ -165,7 +172,7 @@ export default function Session() {
 
         <div className="w-full mx-auto">
           <div className="w-full bg-white rounded-lg border border-zinc-200 shadow-2xs overflow-hidden">
-            <div className="grid grid-cols-12 hover:bg-zinc-100/50 bg-emerald-50/20 px-6 py-3 border-b border-zinc-200 text-xs font-semibold text-emerald-800/80 tracking-wider">
+            <div className="grid grid-cols-15 hover:bg-zinc-100/50 bg-emerald-50/20 px-6 py-3 border-b border-zinc-200 text-xs font-semibold text-emerald-800/80 tracking-wider">
               <div className="col-span-4 text-zinc-400">
                 {activeTab === "academic-sessions"
                   ? "Session Name"
@@ -173,6 +180,7 @@ export default function Session() {
               </div>
               <div className="col-span-3 text-zinc-400">Start Date</div>
               <div className="col-span-3 text-zinc-400">End Date</div>
+              <div className="col-span-3 text-zinc-400">Status</div>
               <div className="col-span-2 text-zinc-400 text-right">Actions</div>
             </div>
 
@@ -218,7 +226,7 @@ export default function Session() {
                 currentData.map((item) => (
                   <div
                     key={item.id}
-                    className="grid grid-cols-12 items-center px-6 py-5 hover:bg-zinc-50/80 transition-colors"
+                    className="grid grid-cols-15 items-center px-6 py-5 hover:bg-zinc-50/80 transition-colors"
                   >
                     <div className="col-span-4 flex items-center gap-2.5">
                       <Calendar className="w-4 h-4 text-zinc-600" />
@@ -236,10 +244,35 @@ export default function Session() {
                         {new Date(item.endDate).toLocaleDateString()}
                       </span>
                     </div>
+                    <div className="col-span-3">
+                      <Badge
+                        variant={
+                          item.status === "active" ? "default" : "secondary"
+                        }
+                        className="capitalize"
+                      >
+                        {item.status}
+                      </Badge>
+                    </div>
+
                     <div className="col-span-2 flex justify-end">
-                      <button className="w-8 h-8 rounded-md hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer">
-                        <Ellipsis className="w-4 h-4" />
-                      </button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger>
+                          <button className="w-8 h-8 rounded-md hover:bg-zinc-100 flex items-center justify-center text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer">
+                            <Ellipsis className="w-4 h-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className={"w-fit"}>
+                          {item.status !== "active" && (
+                            <DropdownMenuItem>
+                              <CheckCircle /> Set as current
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem variant="destructive">
+                            <Trash /> Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
                   </div>
                 ))

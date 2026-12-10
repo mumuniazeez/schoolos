@@ -22,7 +22,7 @@ export class AcademicTermService {
     const { academicSessionId, endDate, name, startDate, status } =
       createAcademicTermDto;
 
-    const academicSession = await this.prisma.academicSession.findUnique({
+    const academicSession = await this.prisma.academicSession.findFirst({
       where: { id: academicSessionId, schoolId: user.schoolId },
     });
     if (!academicSession)
@@ -40,7 +40,7 @@ export class AcademicTermService {
           endDate,
           name,
           startDate,
-          academicSession: { connect: { id: academicSessionId } },
+          academicSession: { connect: { id: academicSession.id } },
         },
         include: { academicSession: true },
       });

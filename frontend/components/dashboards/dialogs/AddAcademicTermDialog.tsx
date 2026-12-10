@@ -21,12 +21,20 @@ import {
 import { useDialogContext } from "@/contexts/DialogProvider";
 import { CreateAcademicTermDto } from "@/lib/api";
 import { useAcademicSessionStore } from "@/stores/academicSessions.store";
+import { useAcademicTermStore } from "@/stores/academicTerms.store";
+import * as api from "@/lib/api";
 import React, { useState } from "react";
+import { toast } from "sonner";
+import { Loader } from "lucide-react";
 
 export default function AddAcademicTermDialog() {
   const { openCreateAcademicTermModal, setOpenCreateAcademicTermModal } =
     useDialogContext();
   const { academicSessions } = useAcademicSessionStore();
+
+  const { academicTerms, setAcademicTerms, addAcademicTerm } =
+    useAcademicTermStore();
+  const [submitting, setSubmitting] = useState(false);
 
   const [inputData, setInputData] = useState<CreateAcademicTermDto>({
     academicSessionId: "",
@@ -35,6 +43,43 @@ export default function AddAcademicTermDialog() {
     startDate: "" as never as Date,
     status: "active",
   });
+
+  const handleCreateAcademicTerm = async () => {
+    const { endDate, name, startDate, status, academicSessionId } = inputData;
+    if (!name || !startDate || !endDate || !status || !academicSessionId)
+      return toast.error("Fill in all the fields");
+
+    console.log(academicSessionId)
+    const access_token = localStorage.getItem("access_token");
+
+    setSubmitting(true);
+
+    const res = await api.academicTerm.academicTermControllerCreateV1({
+      body: {
+        ...inputData,
+        startDate: new Date(inputData.startDate),
+        endDate: new Date(inputData.endDate),
+      },
+      auth: access_token!,
+    });
+
+    if (res.error) {
+      // handle error
+      console.log(res.error);
+      toast.error("Failed to create session", {
+        description: res.error.message,
+      });
+    } else {
+      toast.success("Academic Session created");
+      if (res.data.status === "active")
+        setAcademicTerms(
+          academicTerms.map((a) => ({ ...a, status: "inactive" })),
+        );
+      addAcademicTerm(res.data);
+      setOpenCreateAcademicTermModal(false);
+    }
+    setSubmitting(false);
+  };
 
   return (
     <Dialog
@@ -153,7 +198,14 @@ export default function AddAcademicTermDialog() {
                 </Button>
               }
             />
-            <Button type="submit">Add Term</Button>
+            <Button
+              type="submit"
+              disabled={submitting}
+              onClick={handleCreateAcademicTerm}
+            >
+              {submitting && <Loader className="animate-spin" />} Create Add
+              Term
+            </Button>
           </DialogFooter>
         </DialogContent>
       </form>
