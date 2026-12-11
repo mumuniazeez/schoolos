@@ -14,18 +14,9 @@ import { CheckCircle, Info, Loader, LogIn, PlusCircle } from "lucide-react";
 import Image from "next/image";
 import * as api from "@/lib/api";
 import { SignupDto } from "@/lib/api";
-import { SubmitEvent, useState } from "react";
+import { SubmitEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
-
-const schools = [
-  { label: "Select a school", value: null },
-  { label: "Test School 1", value: "apple" },
-  { label: "Test School 2", value: "banana" },
-  { label: "Test School 3", value: "blueberry" },
-  { label: "Test School 4", value: "grapes" },
-  { label: "Test School 5", value: "pineapple" },
-];
 
 function AuthPage() {
   const router = useRouter();
@@ -41,8 +32,23 @@ function AuthPage() {
     phoneNumber: "+2348012345678",
   });
 
+  const [schools, setSchools] = useState<api.ShortSchoolResponseDto[]>([]);
+
   const [submitting, setSubmitting] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("DemoPass123!");
+
+  useEffect(() => {
+    const loadSchool = async () => {
+      const schoolRes = await api.schools.schoolsControllerFindAllV1();
+      if (schoolRes.data) {
+        setSchools(schoolRes.data);
+      } else {
+        toast.error("Unable to fetch school, reload page", {
+          description: schoolRes.error.message,
+        });
+      }
+    };
+  }, []);
 
   const handleRegister = async (e: SubmitEvent) => {
     e.preventDefault();
@@ -80,7 +86,7 @@ function AuthPage() {
           <p>Institution Onboarding & School Management</p>
         </div>
         <div className="border bg-white p-3 rounded-2xl">
-          <Tabs defaultValue={"register"}>
+          <Tabs defaultValue={"login"}>
             <TabsList className={"w-full"}>
               <TabsTrigger value={"login"}>
                 <LogIn /> Portal Signin
@@ -94,14 +100,19 @@ function AuthPage() {
                 <FieldGroup>
                   <Field>
                     <FieldLabel>Select School Institution</FieldLabel>
-                    <Select items={schools}>
+                    <Select
+                      items={schools.map((s) => ({
+                        label: s.name,
+                        value: s.id,
+                      }))}
+                    >
                       <SelectTrigger className={"w-full"}>
-                        <SelectValue />
+                        <SelectValue  placeholder="" />
                       </SelectTrigger>
                       <SelectContent>
                         {schools.map((school) => (
-                          <SelectItem key={school.value} value={school.value}>
-                            {school.label}
+                          <SelectItem key={school.name} value={school.id}>
+                            {school.name}
                           </SelectItem>
                         ))}
                       </SelectContent>

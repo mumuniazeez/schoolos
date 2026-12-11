@@ -45,7 +45,7 @@ export default function AuthProvider({
     const load = async () => {
       const access_token = localStorage.getItem("access_token");
       if (!access_token) {
-        router.replace("/");
+        router.replace("/auth");
         setIsLoading(false);
         return;
       }
@@ -65,7 +65,7 @@ export default function AuthProvider({
           toast.error("Unable to load your account", {
             description: userRes.error.message,
           });
-          router.replace("/");
+          router.replace("/auth");
           return;
         }
 
