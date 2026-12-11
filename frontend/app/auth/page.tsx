@@ -31,6 +31,11 @@ function AuthPage() {
     password: "DemoPass123!",
     phoneNumber: "+2348012345678",
   });
+  const [loginFormData, setLoginFormData] = useState<api.LoginDto>({
+    email: "ada.okafor@example.com",
+    password: "DemoPass123!",
+    role: "school_admin",
+  });
 
   const [schools, setSchools] = useState<api.ShortSchoolResponseDto[]>([]);
 
@@ -48,6 +53,7 @@ function AuthPage() {
         });
       }
     };
+    loadSchool();
   }, []);
 
   const handleRegister = async (e: SubmitEvent) => {
@@ -71,6 +77,8 @@ function AuthPage() {
     }
     setSubmitting(false);
   };
+
+  const handleLogin = async (e: SubmitEvent) => {};
   return (
     <div className="flex w-full justify-center bg-[#fcfdfe] py-20">
       <div className="w-[40%] space-y-5">
@@ -107,7 +115,7 @@ function AuthPage() {
                       }))}
                     >
                       <SelectTrigger className={"w-full"}>
-                        <SelectValue  placeholder="" />
+                        <SelectValue placeholder="Select a school" />
                       </SelectTrigger>
                       <SelectContent>
                         {schools.map((school) => (
@@ -123,6 +131,8 @@ function AuthPage() {
                     <Input
                       type="text"
                       placeholder="Enter your email address or admission number"
+                      value={loginFormData.email}
+                      onChange={e =>  setLoginFormData(prev => ({...prev, email: e.target.value}))}
                     />
                   </Field>
                   <Field>
