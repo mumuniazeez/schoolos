@@ -4,6 +4,11 @@ The operating system for school that handles student registration, teacher/staff
 
 > This project is highly still under development with most features not added yet!
 
+## Test DEMO
+
+email: ada.okafor@example.com
+password: DemoPass123!
+
 ## Features (Built already)
 
 1. Role based authentication system

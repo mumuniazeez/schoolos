@@ -21,26 +21,26 @@ import { useRouter } from "next/navigation";
 function AuthPage() {
   const router = useRouter();
   const [registerFormData, setRegisterFormData] = useState<SignupDto>({
-    address: "123 Example Street, Ikeja, Lagos",
-    adminFirstName: "Ada",
-    adminLastName: "Okafor",
-    email: "ada.okafor@example.com",
-    ministryAccreditationNumber: "DEMO-ACC-001",
-    motto: "Learning for a brighter future",
-    name: "Bright Future Academy",
-    password: "DemoPass123!",
-    phoneNumber: "+2348012345678",
+    address: "",
+    adminFirstName: "",
+    adminLastName: "",
+    email: "",
+    ministryAccreditationNumber: "",
+    motto: "",
+    name: "",
+    password: "",
+    phoneNumber: "",
   });
   const [loginFormData, setLoginFormData] = useState<api.LoginDto>({
-    email: "ada.okafor@example.com",
-    password: "DemoPass123!",
+    email: "",
+    password: "",
     role: "school_admin",
   });
 
   const [schools, setSchools] = useState<api.ShortSchoolResponseDto[]>([]);
 
   const [submitting, setSubmitting] = useState(false);
-  const [confirmPassword, setConfirmPassword] = useState("DemoPass123!");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   useEffect(() => {
     const loadSchool = async () => {
@@ -78,7 +78,27 @@ function AuthPage() {
     setSubmitting(false);
   };
 
-  const handleLogin = async (e: SubmitEvent) => {};
+  const handleLogin = async (e: SubmitEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    if (registerFormData.password !== confirmPassword)
+      return toast.error("Passwords does not match");
+
+    const res = await api.auth.authControllerLoginV1({
+      body: loginFormData,
+    });
+    if (res.error) {
+      console.log(res.error);
+      toast.error("Unable to login", {
+        description: res.error.message,
+      });
+    } else {
+      localStorage.setItem("access_token", res.data.access_token);
+      toast.success("Login Successfully");
+      router.push("/dashboard/admin");
+    }
+    setSubmitting(false);
+  };
   return (
     <div className="flex w-full justify-center bg-[#fcfdfe] py-20">
       <div className="w-[40%] space-y-5">
@@ -104,7 +124,7 @@ function AuthPage() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value={"login"}>
-              <form action="">
+              <form action="" onSubmit={handleLogin}>
                 <FieldGroup>
                   <Field>
                     <FieldLabel>Select School Institution</FieldLabel>
@@ -132,7 +152,12 @@ function AuthPage() {
                       type="text"
                       placeholder="Enter your email address or admission number"
                       value={loginFormData.email}
-                      onChange={e =>  setLoginFormData(prev => ({...prev, email: e.target.value}))}
+                      onChange={(e) =>
+                        setLoginFormData((prev) => ({
+                          ...prev,
+                          email: e.target.value,
+                        }))
+                      }
                     />
                   </Field>
                   <Field>
@@ -157,15 +182,20 @@ function AuthPage() {
                     </div>
                   </Field>
                   <Field>
-                    <Button>
-                      Sign In <LogIn />
+                    <Button type="submit" disabled={submitting}>
+                      {submitting ? (
+                        <Loader className="animate-spin" />
+                      ) : (
+                        <CheckCircle />
+                      )}
+                      Login
                     </Button>
                   </Field>
                 </FieldGroup>
               </form>
             </TabsContent>
-            <TabsContent value={"register"} onSubmit={handleRegister}>
-              <form action="">
+            <TabsContent value={"register"}>
+              <form action="" onSubmit={handleRegister}>
                 <FieldGroup>
                   <FieldGroup>
                     <p className="font-semibold border-b">1. School Details</p>
