@@ -253,10 +253,6 @@ export default function AddClassroomDialog() {
                 }
               />
             </Field>
-            <Field orientation="horizontal">
-              <Checkbox />
-              <FieldLabel>Set immediately as current active session</FieldLabel>
-            </Field>
           </FieldGroup>
           <DialogFooter>
             <DialogClose
