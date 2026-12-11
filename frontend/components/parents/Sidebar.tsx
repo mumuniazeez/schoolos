@@ -87,29 +87,33 @@ export default function Sidebar() {
                 </Link>
                   </div>  
               </Button>
-
               <Button variant={pathname == "report-cards" ? "default" : "ghost"} className="flex gap-2 justify-start text-zinc-500">
                 <div className="flex gap-2  text-zinc-500">
-                  <Link href="/parent/report-cards">
-                  <Medal />
-                  <p>Report Cards</p>
+                  <Link href="/parent/report-cards" className="flex gap-2">
+                    <Medal />
+                    <p>Report Cards</p>
                   </Link>
                   </div> 
               </Button>
 
-              <Button variant={pathname == "wards-link" ? "default" : "ghost"} className="flex gap-2 justify-start text-zinc-500">
-                <div className="flex gap-2  text-zinc-500">
-                  <User2 />
-                  <p>My Wards</p>Link
-                  </div>  
-              </Button>
-              
+              <Link href="/parent/attendance">
               <Button variant={pathname == "attendance" ? "default" : "ghost"} className="flex gap-2 justify-start text-zinc-500">
                 <div className="flex gap-2  text-zinc-500">
                   <User2 />
                   <p>Attenendance</p>
                   </div>  
               </Button>
+               </Link>
+
+              <Link href="/parent/wards">
+                <Button variant={pathname == "wards-link" ? "default" : "ghost"} className="flex gap-2 justify-start text-zinc-500">
+                  <div className="flex gap-2  text-zinc-500">
+                    <User2 />
+                    <p>My Wards</p>
+                  </div>
+              </Button>
+              </Link>
+              
             </div>
       </div>
     </div>
