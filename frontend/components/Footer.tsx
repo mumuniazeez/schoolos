@@ -1,5 +1,7 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 
 const sectionLinks = [
   { label: "Campus Governance", href: "/#Architecture" },
@@ -69,7 +71,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-zinc-800 pt-5 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} SchoolOs. All rights reserved.</p>
+          <p>&copy; 2026 SchoolOs. All rights reserved.</p>
           <p>School management for connected communities.</p>
         </div>
       </div>
