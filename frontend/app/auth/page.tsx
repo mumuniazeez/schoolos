@@ -14,7 +14,7 @@ import { CheckCircle, Info, Loader, LogIn, PlusCircle } from "lucide-react";
 import Image from "next/image";
 import * as api from "@/lib/api";
 import { SignupDto } from "@/lib/api";
-import { SubmitEvent, useEffect, useState } from "react";
+import { SubmitEvent, useState } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -37,24 +37,8 @@ function AuthPage() {
     role: "school_admin",
   });
 
-  const [schools, setSchools] = useState<api.ShortSchoolResponseDto[]>([]);
-
   const [submitting, setSubmitting] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
-
-  useEffect(() => {
-    const loadSchool = async () => {
-      const schoolRes = await api.schools.schoolsControllerFindAllV1();
-      if (schoolRes.data) {
-        setSchools(schoolRes.data);
-      } else {
-        toast.error("Unable to fetch school, reload page", {
-          description: schoolRes.error.message,
-        });
-      }
-    };
-    loadSchool();
-  }, []);
 
   const handleRegister = async (e: SubmitEvent) => {
     e.preventDefault();
@@ -81,8 +65,8 @@ function AuthPage() {
   const handleLogin = async (e: SubmitEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    if (registerFormData.password !== confirmPassword)
-      return toast.error("Passwords does not match");
+
+    console.log(loginFormData);
 
     const res = await api.auth.authControllerLoginV1({
       body: loginFormData,
@@ -127,26 +111,6 @@ function AuthPage() {
               <form action="" onSubmit={handleLogin}>
                 <FieldGroup>
                   <Field>
-                    <FieldLabel>Select School Institution</FieldLabel>
-                    <Select
-                      items={schools.map((s) => ({
-                        label: s.name,
-                        value: s.id,
-                      }))}
-                    >
-                      <SelectTrigger className={"w-full"}>
-                        <SelectValue placeholder="Select a school" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {schools.map((school) => (
-                          <SelectItem key={school.name} value={school.id}>
-                            {school.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </Field>
-                  <Field>
                     <FieldLabel>Email Address or Admission Number</FieldLabel>
                     <Input
                       type="text"
@@ -162,7 +126,17 @@ function AuthPage() {
                   </Field>
                   <Field>
                     <FieldLabel>Password</FieldLabel>
-                    <Input type="password" placeholder="Enter your password" />
+                    <Input
+                      type="password"
+                      placeholder="Enter your password"
+                      value={loginFormData.password}
+                      onChange={(e) =>
+                        setLoginFormData((prev) => ({
+                          ...prev,
+                          password: e.target.value,
+                        }))
+                      }
+                    />
                   </Field>
                   <Field>
                     <div className="bg-[#f9fbfd] rounded-2xl p-3 flex gap-2">
