@@ -17,7 +17,7 @@
     "backend": "pnpm --filter backend start:dev",
     "dev": "concurrently \"pnpm --filter frontend dev\" \"pnpm --filter backend start:dev\"",
     "prod": "concurrently \"pnpm --filter frontend start\" \"pnpm --filter backend start:prod\"",
-    "build": "pnpm --filter frontend build && pnpm --filter server build"
+    "build": "pnpm --filter frontend build && pnpm --filter backend build"
   },
   "dependencies": {
     "concurrently": "^10.0.7",
