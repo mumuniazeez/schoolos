@@ -16,11 +16,12 @@
     "frontend": "pnpm --filter frontend dev",
     "backend": "pnpm --filter backend start:dev",
     "dev": "concurrently \"pnpm --filter frontend dev\" \"pnpm --filter backend start:dev\"",
-    "build": "pnpm --filter frontend build && pnpm --filter server build"
+    "prod": "concurrently \"pnpm --filter frontend start\" \"pnpm --filter backend start:prod\"",
+    "build": "pnpm --filter frontend build && pnpm --filter backend build"
   },
   "dependencies": {
-    "concurrently": "^10.0.6",
-    "dotenv": "^18.0.8",
+    "concurrently": "^10.0.7",
+    "dotenv": "^18.0.10",
     "radix-ui": "^1.8.1"
   }
 }

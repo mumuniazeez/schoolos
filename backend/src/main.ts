@@ -30,6 +30,7 @@ async function bootstrap() {
     .setDescription('SchoolOS API documentation')
     .setVersion('1.0.0')
     .addBearerAuth()
+    .addServer(process.env.APP_URL!)
     .addGlobalResponse({ status: '4XX', type: ErrorResponseDto })
     .addGlobalResponse({ status: '5XX', type: ErrorResponseDto })
     .build();
@@ -37,7 +38,7 @@ async function bootstrap() {
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, documentFactory);
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(process.env.PORT ?? 4000, '0.0.0.0');
 
   if (module.hot) {
     module.hot.accept();

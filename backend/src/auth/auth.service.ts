@@ -18,12 +18,17 @@ export class AuthService {
   ) {}
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
-    const { email, password, role } = loginDto;
+    const { email, password } = loginDto;
 
-    const user = await this.prisma.user.findUnique({ where: { email } });
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { role: true, passwordHash: true, id: true, email: true },
+    });
+    console.log(user);
 
-    if (user?.role !== role)
-      throw new UnauthorizedException('Invalid email or password');
+    if (!user) throw new UnauthorizedException('Invalid email or password');
+
+    console.log(user);
 
     const isPasswordValid = await verify(user.passwordHash, password);
 
@@ -108,7 +113,6 @@ export class AuthService {
     return await this.login({
       email: adminUser.user.email,
       password,
-      role: adminUser.user.role,
     });
   }
 }
